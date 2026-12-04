@@ -1,38 +1,37 @@
 package test;
 
-import java.util.Scanner;
 import vehicules.Vehicule;
 
 public class TestVehicules {
     public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
+        // 1. Création de deux véhicules avec la même immatriculation
+        Vehicule v1 = new Vehicule("AB-123-CD", "Renault", "Clio", 35.0);
+        Vehicule v2 = new Vehicule("AB-123-CD", "Peugeot", "208", 40.0);
+        Vehicule v3 = new Vehicule("EF-456-GH", "Toyota", "Yaris", 38.0);
 
-        // Constructeur par défaut
-        Vehicule v1 = new Vehicule();
-        System.out.println("Véhicule 1 (constructeur par défaut)");
-        v1.afficherInfos();
+        // 2. Test == vs equals() et hashCode()
+        System.out.println("--- Test égalité ---");
+        System.out.println("v1 == v2 : " + (v1 == v2));                 // false
+        System.out.println("v1.equals(v2) : " + v1.equals(v2));         // true
+        System.out.println("v1.equals(v3) : " + v1.equals(v3));         // false
+        System.out.println("hashCode v1 == hashCode v2 : " + (v1.hashCode() == v2.hashCode()));
 
-        // Saisie clavier de la marque et du modèle avant instanciation
-        System.out.print("\nEntrez la marque du véhicule : ");
-        String marque = scanner.nextLine();
-        System.out.print("Entrez le modèle du véhicule : ");
-        String modele = scanner.nextLine();
+        // 3. Test des validations dans les setters
+        System.out.println("\n--- Test validations setters ---");
+        v1.setTarifJournalier(-10.0); // doit afficher une erreur et ignorer
+        v1.setKilometrage(-50);       // doit afficher une erreur et ignorer
+        System.out.println("Tarif après tentative négative : " + v1.getTarifJournalier());
+        System.out.println("Kilométrage après tentative négative : " + v1.getKilometrage());
 
-        // Constructeur d'initialisation
-        Vehicule v2 = new Vehicule("AB-123-CD", marque, modele, 45.0);
-        System.out.println("\nVéhicule 2 (avant trajet de 250 km)");
-        v2.afficherInfos();
+        // 4. Affichage du compteur statique
+        System.out.println("\n--- Compteur ---");
+        System.out.println("Nombre total de véhicules créés : " + Vehicule.getCompteurVehicules());
 
-        // Trajet de 250 km
-        v2.rouler(250);
-        System.out.println("\nVéhicule 2 (après trajet de 250 km)");
-        v2.afficherInfos();
-
-        // Constructeur de copie
-        Vehicule v3 = new Vehicule(v2);
-        System.out.println("\nVéhicule 3 (copie de Véhicule 2)");
-        v3.afficherInfos();
-
-        scanner.close();
+        // 5. Tableau de 3 véhicules et affichage avec for-each (toString())
+        System.out.println("\n--- Flotte (for-each) ---");
+        Vehicule[] flotte = { v1, v2, v3 };
+        for (Vehicule v : flotte) {
+            System.out.println(v);
+        }
     }
 }

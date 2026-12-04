@@ -39,6 +39,7 @@ public class Client {
         this.numeroPermis = "N/A";
         this.anneeNaissance = 2000;
         compteurClients ++;
+        System.out.println("Constructeur par défaut Client");
     }
 
     public Client(String nom, String prenom, String numeroPermis, String telephone, int anneeNaissance){
@@ -48,15 +49,26 @@ public class Client {
         this.telephone = telephone;
         this.anneeNaissance = anneeNaissance;
         compteurClients ++;
+        System.out.println("Constructeur d'initialisation Client");
     }
 
     public Client(Client c){
-        this.nom = c.nom;
-        this.prenom = c.prenom;
-        this.numeroPermis = c.numeroPermis;
-        this.telephone = c.telephone;
-        this.anneeNaissance = c.anneeNaissance;
+        if (c == null) {
+            System.out.println("Erreur : client à copier inexistant, valeurs par défaut utilisées");
+            this.nom = "N/A";
+            this.prenom = "N/A";
+            this.numeroPermis = "N/A";
+            this.telephone = "N/A";
+            this.anneeNaissance = 2000;
+        } else {
+            this.nom = c.nom;
+            this.prenom = c.prenom;
+            this.numeroPermis = c.numeroPermis;
+            this.telephone = c.telephone;
+            this.anneeNaissance = c.anneeNaissance;
+        }
         compteurClients ++;
+        System.out.println("Constructeur de copie Client");
     }
 
     public int calculerAge(int anneeCourante){
@@ -70,7 +82,7 @@ public class Client {
 
     @Override
     public String toString() {
-        return String.format("%s %s %s %s %d",
+        return String.format("Nom : %s | Prénom : %s | Numéro de permis : %s | Numéro de téléphone : %s | Année de naissance : %d",
                 nom, prenom, numeroPermis, telephone, anneeNaissance);
     }
 

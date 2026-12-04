@@ -1,5 +1,7 @@
 package vehicules;
 
+import java.util.Objects;
+
 public class Vehicule {
     public String immat;
     public String marque;
@@ -9,6 +11,7 @@ public class Vehicule {
     public boolean disponible;
 
     public Vehicule() {
+        System.out.println("Constructeur par défaut : Création d'un véhicule");
         this.immat = "N/A";
         this.marque = "N/A";
         this.modele = "N/A";
@@ -18,6 +21,7 @@ public class Vehicule {
     }
 
     public Vehicule(String immat, String marque, String modele, double tarif) {
+        System.out.println("Appel du constructeur paramétré Vehicule(immat=" + immat + ", marque=" + marque + ", modele=" + modele + ", tarif=" + tarif + ")");
         this.immat = immat;
         this.marque = marque;
         this.modele = modele;
@@ -27,6 +31,18 @@ public class Vehicule {
     }
 
     public Vehicule(Vehicule v) {
+        // S'il n'y a aucun véhicule à copier
+        if (v == null) { //
+            System.out.println("Appel du constructeur par copie Vehicule(immat=null)");
+            this.immat = "N/A";
+            this.marque = "N/A";
+            this.modele = "N/A";
+            this.tarif = 0.0;
+            this.kilometrage = 0;
+            this.disponible = true;
+            return;
+        }
+        System.out.println("Appel du constructeur par copie Vehicule(immat=" + v.immat + ")");
         this.immat = v.immat;
         this.marque = v.marque;
         this.modele = v.modele;
@@ -46,5 +62,18 @@ public class Vehicule {
         System.out.println("Tarif Journalier : " + this.tarif);
         System.out.println("Kilométrage : " + this.kilometrage);
         System.out.println("Disponible : " + this.disponible);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Vehicule vehicule = (Vehicule) o;
+        return Objects.equals(this.immat, vehicule.immat);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(this.immat);
     }
 }

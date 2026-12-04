@@ -49,7 +49,7 @@ public class Client {
         this.telephone = telephone;
         this.anneeNaissance = anneeNaissance;
         compteurClients ++;
-        System.out.println("Constructeur d'initialisation Client");
+        System.out.println("--- Constructeur d'initialisation Client ---");
     }
 
     public Client(Client c){

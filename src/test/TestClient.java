@@ -10,7 +10,7 @@ public class TestClient {
         Client c3 = new Client("Durand", "Sophie", "987654321", "0611223344", 1998);
 
         // 2. Test == vs equals() et hashCode()
-        System.out.println("--- Test égalité ---");
+        System.out.println("\n--- Test égalité ---");
         System.out.println("c1 == c2 : " + (c1 == c2));                 // false
         System.out.println("c1.equals(c2) : " + c1.equals(c2));         // true
         System.out.println("c1.equals(c3) : " + c1.equals(c3));         // false

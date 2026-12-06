@@ -6,6 +6,7 @@ import vehicules.EtatVehicule;
 import vehicules.Moto;
 import vehicules.Utilitaire;
 import vehicules.Vehicule;
+import vehicules.VehiculeLuxe;
 import vehicules.Voiture;
 
 /**
@@ -135,20 +136,24 @@ public class AgenceLocation {
      * Affiche le nombre de véhicules de chaque catégorie.
      */
     public void compterVehiculesParCategorie(){
-        int nbMotos = 0, nbUtilitaires = 0, nbVoitures = 0;
+        int nbMotos = 0, nbUtilitaires = 0, nbVoitures = 0, nbLuxe = 0;
         for (int i = 0; i < nbVehicules; i++) {
-            if (flotte[i] instanceof Moto) {
+            // VehiculeLuxe est testé avant Voiture, car une VehiculeLuxe est aussi une Voiture
+            if (flotte[i] instanceof VehiculeLuxe) {
+                nbLuxe++;
+            } else if (flotte[i] instanceof Voiture) {
+                nbVoitures++;
+            } else if (flotte[i] instanceof Moto) {
                 nbMotos++;
             } else if (flotte[i] instanceof Utilitaire) {
                 nbUtilitaires++;
-            } else if (flotte[i] instanceof Voiture){
-                nbVoitures++;
             }
         }
         System.out.println("=== Véhicules par catégorie ===");
+        System.out.println("Voitures : " + nbVoitures);
+        System.out.println("Véhicules de luxe : " + nbLuxe);
         System.out.println("Motos : " + nbMotos);
         System.out.println("Utilitaires : " + nbUtilitaires);
-        System.out.println("Voitures : " + nbVoitures);
     }
 
     /**
@@ -273,43 +278,52 @@ public class AgenceLocation {
      */
     public boolean effectuerEntretien(String immat) {
         Vehicule v = rechercherParImmatriculation(immat);
-            if (v == null) {
-                System.out.println("Erreur : véhicule " + immat + " introuvable.");
-                return false;
-            }
-            if (!(v instanceof Maintenable m)) {
-                System.out.println("Erreur : le véhicule " + immat + " n'est pas maintenable.");
-                return false;
-            }
-            if (v.getEtat() == EtatVehicule.LOUE) {
-                System.out.println("Erreur : impossible d'entretenir le véhicule " + immat + " car il est loué.");
-                return false;
-            }
-            m.effectuerEntretien();
-            return true;
+        if (v == null) {
+            System.out.println("Erreur : véhicule " + immat + " introuvable.");
+            return false;
+        }
+        if (!(v instanceof Maintenable m)) {
+            System.out.println("Erreur : le véhicule " + immat + " n'est pas maintenable.");
+            return false;
+        }
+        if (v.getEtat() == EtatVehicule.LOUE) {
+            System.out.println("Erreur : impossible d'entretenir le véhicule " + immat + " car il est loué.");
+            return false;
+        }
+        m.effectuerEntretien();
+        System.out.println("Entretien effectué pour le véhicule " + immat + ".");
+        return true;
     }
 
     /**
-     * Affiche les véhicules regroupés par catégorie.
+     * Affiche les véhicules regroupés selon leur catégorie (getCategorie()).
      */
     public void afficherCatalogueParCategorie(){
         System.out.println("=== Catalogue par catégorie ===");
-        System.out.println("-- Motos --");
-        for (int i = 0; i < nbVehicules; i++) {
-            if (flotte[i] instanceof Moto) {
-                System.out.println(flotte[i]);
-            }
+        if (nbVehicules == 0) {
+            System.out.println("Aucun véhicule.");
+            return;
         }
-        System.out.println("-- Utilitaires --");
+        // Liste des catégories déjà affichées, pour ne traiter chaque catégorie qu'une fois
+        String[] categoriesVues = new String[nbVehicules];
+        int nbCategories = 0;
         for (int i = 0; i < nbVehicules; i++) {
-            if (flotte[i] instanceof Utilitaire) {
-                System.out.println(flotte[i]);
+            String categorie = flotte[i].getCategorie();
+            boolean dejaVue = false;
+            for (int k = 0; k < nbCategories; k++) {
+                if (categoriesVues[k].equals(categorie)) {
+                    dejaVue = true;
+                }
             }
-        }
-        System.out.println("-- Voitures --");
-        for (int i = 0; i < nbVehicules; i++) {
-            if (flotte[i] instanceof Voiture) {
-                System.out.println(flotte[i]);
+            if (!dejaVue) {
+                categoriesVues[nbCategories] = categorie;
+                nbCategories++;
+                System.out.println("-- " + categorie + " --");
+                for (int j = i; j < nbVehicules; j++) {
+                    if (flotte[j].getCategorie().equals(categorie)) {
+                        System.out.println(flotte[j]);
+                    }
+                }
             }
         }
     }

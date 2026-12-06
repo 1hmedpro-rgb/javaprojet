@@ -1,15 +1,20 @@
 package test;
 
 import vehicules.Vehicule;
+import vehicules.Moto;
+import vehicules.Utilitaire;
+import vehicules.Voiture;
+import interfaces.Maintenable;
 
 public class TestVehicules {
     public static void main(String[] args) {
-        // 1. Création de deux véhicules avec la même immatriculation
-        Vehicule v1 = new Vehicule("AB-123-CD", "Renault", "Clio", 35.0);
-        Vehicule v2 = new Vehicule("AB-123-CD", "Peugeot", "208", 40.0);
-        Vehicule v3 = new Vehicule("EF-456-GH", "Toyota", "Yaris", 38.0);
+        // 1. Remplacement de new Vehicule(...) par des sous-classes concrètes
+        Vehicule v1 = new Voiture("AB-123-CD", "Renault", "Clio", 35.0, 5, "Essence", false);
+        Vehicule v2 = new Voiture("AB-123-CD", "Peugeot", "208", 40.0, 5, "Essence", true);
+        Vehicule v3 = new Moto("EF-456-GH", "Yamaha", "MT-07", 55.0, 689);
+        Vehicule v4 = new Utilitaire("IJ-789-KL", "Renault", "Master", 75.0, 12.0, 1500.0);
 
-        // 2. Test == vs equals() et hashCode()
+        // 2. Test == vs equals() et hashCode() sur deux Voiture de même immatriculation
         System.out.println("--- Test égalité ---");
         System.out.println("v1 == v2 : " + (v1 == v2));                 // false
         System.out.println("v1.equals(v2) : " + v1.equals(v2));         // true
@@ -28,10 +33,24 @@ public class TestVehicules {
         System.out.println("Nombre total de véhicules créés : " + Vehicule.getCompteurVehicules());
 
         // 5. Tableau de 3 véhicules et affichage avec for-each (toString())
-        System.out.println("\n--- Flotte (for-each) ---");
-        Vehicule[] flotte = { v1, v2, v3 };
+        System.out.println("\n--- Flotte et tarifs sur 7 jours (for-each) ---");
+        Vehicule[] flotte = { v1, v2, v3, v4};
         for (Vehicule v : flotte) {
             System.out.println(v);
+            System.out.println(" Catégorie : " + v.getCategorie() + " | Tarif 7j : " + v.calculerTarifLocation(7) + " EUR");
+        }
+
+        //6 Filtrage des véhicules Maintenable nécessitant un entretien via instanceof
+        v1.rouler(10500);
+        v3.rouler(12000);
+        v4.rouler(4000);
+
+        System.out.println("\n--- Véhicules Maintenable nécessitant un entretien ---");
+        for (Vehicule v : flotte) {
+            if (v instanceof Maintenable m && m.necessiteEntretien()) {
+                System.out.println("Entretien requis pour : " + v.getImmat() + " (" + v.getCategorie() + ")");
+                m.effectuerEntretien();
+            }
         }
     }
 }

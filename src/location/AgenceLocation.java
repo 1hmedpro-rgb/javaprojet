@@ -1,9 +1,12 @@
 package location;
 
 import clients.Client;
+import interfaces.Maintenable;
+import vehicules.EtatVehicule;
 import vehicules.Moto;
 import vehicules.Utilitaire;
 import vehicules.Vehicule;
+import vehicules.Voiture;
 
 /**
  * Agence de location. Elle gère la flotte de véhicules, les clients et les contrats
@@ -55,7 +58,7 @@ public class AgenceLocation {
         int nb = 0;
         System.out.println("=== Véhicules disponibles ===");
         for (int i = 0; i < nbVehicules; i++) {
-            if (flotte[i].isDisponible()) {
+            if (flotte[i].estDisponiblePourReservation()) {
                 System.out.println(flotte[i]);
                 nb++;
             }
@@ -79,8 +82,8 @@ public class AgenceLocation {
             System.out.println("Erreur : client ou véhicule inexistant.");
             return null;
         }
-        if (!v.isDisponible()) {
-            System.out.println("Erreur : le véhicule " + v.getImmat() + " n'est pas disponible.");
+        if (!v.estDisponiblePourReservation()) {
+            System.out.println("Erreur : le véhicule " + v.getImmat() + " n'est pas disponible (état : " + v.getEtat() + ").");
             return null;
         }
         if (dateDebut < 1 || dateDebut > 365 || duree <= 0) {
@@ -111,9 +114,13 @@ public class AgenceLocation {
         }
 
         int nbLoues = 0;
+        int nbAReviser = 0;
         for (int i = 0; i < nbVehicules; i++) {
-            if (!flotte[i].isDisponible()) {
+            if (flotte[i].getEtat() == EtatVehicule.LOUE) {
                 nbLoues++;
+            }
+            if (flotte[i] instanceof Maintenable m && m.necessiteEntretien()) {
+                nbAReviser++;
             }
         }
         double tauxOccupation = (nbVehicules == 0) ? 0 : (nbLoues * 100.0 / nbVehicules);
@@ -121,26 +128,27 @@ public class AgenceLocation {
         System.out.println("=== Statistiques de l'agence ===");
         System.out.printf("Chiffre d'affaires : %.2f %s%n", chiffreAffaires, "EUR");
         System.out.printf("Taux d'occupation : %.1f %% (%d sur %d)%n", tauxOccupation, nbLoues, nbVehicules);
+        System.out.println("Véhicules à réviser : " + nbAReviser);
     }
 
     /**
      * Affiche le nombre de véhicules de chaque catégorie.
      */
     public void compterVehiculesParCategorie(){
-        int nbMotos = 0, nbUtilitaires = 0, nbAutres = 0;
+        int nbMotos = 0, nbUtilitaires = 0, nbVoitures = 0;
         for (int i = 0; i < nbVehicules; i++) {
             if (flotte[i] instanceof Moto) {
                 nbMotos++;
             } else if (flotte[i] instanceof Utilitaire) {
                 nbUtilitaires++;
-            } else {
-                nbAutres++;
+            } else if (flotte[i] instanceof Voiture){
+                nbVoitures++;
             }
         }
         System.out.println("=== Véhicules par catégorie ===");
         System.out.println("Motos : " + nbMotos);
         System.out.println("Utilitaires : " + nbUtilitaires);
-        System.out.println("Autres : " + nbAutres);
+        System.out.println("Voitures : " + nbVoitures);
     }
 
     /**
@@ -246,7 +254,15 @@ public class AgenceLocation {
      * Affiche les véhicules qui ont besoin d'un entretien.
      */
     public void afficherVehiculesAEntretenir(){
-        System.out.println("Fonction disponible à l'étape 4.");
+        int nb = 0;
+        System.out.println("=== Véhicules nécessitant un entretien ===");
+        for (int i = 0; i < nbVehicules; i++) {
+            if (flotte[i] instanceof Maintenable m && m.necessiteEntretien()) {
+                System.out.println(flotte[i]);
+                nb++;
+            }
+        }
+        if (nb == 0) { System.out.println("Aucun véhicule à entretenir"); }
     }
 
     /**
@@ -255,9 +271,22 @@ public class AgenceLocation {
      * @param immat l'immatriculation du véhicule
      * @return true si l'entretien a été fait
      */
-    public boolean effectuerEntretien(String immat){
-        System.out.println("Fonction disponible à l'étape 4.");
-        return false;
+    public boolean effectuerEntretien(String immat) {
+        Vehicule v = rechercherParImmatriculation(immat);
+            if (v == null) {
+                System.out.println("Erreur : véhicule " + immat + " introuvable.");
+                return false;
+            }
+            if (!(v instanceof Maintenable m)) {
+                System.out.println("Erreur : le véhicule " + immat + " n'est pas maintenable.");
+                return false;
+            }
+            if (v.getEtat() == EtatVehicule.LOUE) {
+                System.out.println("Erreur : impossible d'entretenir le véhicule " + immat + " car il est loué.");
+                return false;
+            }
+            m.effectuerEntretien();
+            return true;
     }
 
     /**
@@ -274,6 +303,12 @@ public class AgenceLocation {
         System.out.println("-- Utilitaires --");
         for (int i = 0; i < nbVehicules; i++) {
             if (flotte[i] instanceof Utilitaire) {
+                System.out.println(flotte[i]);
+            }
+        }
+        System.out.println("-- Voitures --");
+        for (int i = 0; i < nbVehicules; i++) {
+            if (flotte[i] instanceof Voiture) {
                 System.out.println(flotte[i]);
             }
         }

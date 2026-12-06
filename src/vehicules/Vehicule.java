@@ -1,8 +1,13 @@
 package vehicules;
 
+
+import clients.Client;
+import interfaces.Assurable;
+import interfaces.Reservable;
+
 import java.util.Objects;
 
-public class Vehicule {
+public abstract class Vehicule implements Assurable, Reservable{
     private static int compteurVehicules = 0;
 
     private String immat;
@@ -10,7 +15,9 @@ public class Vehicule {
     private String modele;
     private int kilometrage;
     private double tarif;
-    private boolean disponible;
+    protected EtatVehicule etat;
+    private double franchise;
+    private boolean assure;
 
     public Vehicule() {
         System.out.println("Constructeur par défaut : Création d'un véhicule");
@@ -19,7 +26,9 @@ public class Vehicule {
         this.modele = "N/A";
         this.kilometrage = 0;
         this.tarif = (double)0.0F;
-        this.disponible = true;
+        this.etat = EtatVehicule.DISPONIBLE;
+        this.franchise = 0.0;
+        this.assure = false;
         compteurVehicules++;
     }
 
@@ -30,11 +39,13 @@ public class Vehicule {
         this.modele = modele;
         this.tarif = Math.max(0.0, tarif); // empêche un tarif négatif
         this.kilometrage = 0;
-        this.disponible = true;
+        this.etat = EtatVehicule.DISPONIBLE;
+        this.franchise = 0.0;
+        this.assure = false;
         compteurVehicules++;
     }
 
-    public Vehicule(Vehicule v) {
+    protected Vehicule(Vehicule v) {
         // S'il n'y a aucun véhicule à copier
         if (v == null) {
             System.out.println("Appel du constructeur par copie Vehicule(immat=null)");
@@ -43,7 +54,9 @@ public class Vehicule {
             this.modele = "N/A";
             this.tarif = 0.0;
             this.kilometrage = 0;
-            this.disponible = true;
+            this.etat = EtatVehicule.DISPONIBLE;
+            this.franchise = 0.0;
+            this.assure = false;
             compteurVehicules++;
             return;
         }
@@ -53,8 +66,18 @@ public class Vehicule {
         this.modele = v.modele;
         this.tarif = v.tarif;
         this.kilometrage = v.kilometrage;
-        this.disponible = v.disponible;
+        this.etat = v.etat;
+        this.franchise = v.franchise;
+        this.assure = v.assure;
         compteurVehicules++;
+    }
+
+    public abstract double calculerTarifLocation(int nbJours);
+
+    public abstract String getCategorie();
+
+    protected void journaliser(String action) {
+        System.out.println("[LOG] " + getCategorie() + " " + this.immat + " : " + action);
     }
 
     public static int getCompteurVehicules(){
@@ -109,13 +132,19 @@ public class Vehicule {
         this.kilometrage = kilometrage;
     }
 
-    public boolean isDisponible() {
-        return this.disponible;
+    public EtatVehicule getEtat() { return this.etat; }
+
+    public void setEtat(EtatVehicule etat) {
+        if (etat == null) {
+            System.out.println("Erreur : l'état ne peut pas être null");
+            return;
+        }
+        this.etat = etat;
     }
 
-    public void setDisponible(boolean disponible) {
-        this.disponible = disponible;
-    }
+    public boolean isDisponible () {return this.etat == EtatVehicule.DISPONIBLE;}
+
+    public double getFranchise() { return this.franchise;}
 
     public void rouler(int km) {
         if (km < 0) {
@@ -125,13 +154,60 @@ public class Vehicule {
         this.kilometrage += km;
     }
 
+    @Override
+    public double calculerPrimeAssurance() {
+        return TAUX_BASE_ASSURANCE * this.tarif;
+    }
+
+    @Override
+    public boolean estAssure() {
+        return this.assure;
+    }
+
+    @Override
+    public void souscrireAssurance(double montantFranchise) {
+        if (montantFranchise < 0) {
+            System.out.println("Erreur : la franchise ne peut pas être négative");
+            return;
+        }
+        this.franchise = montantFranchise;
+        this.assure = true;
+    }
+
+    @Override
+    public boolean estDisponiblePourReservation() {
+        return this.etat == EtatVehicule.DISPONIBLE;
+    }
+
+    @Override
+    public void reserver(Client client, int dureeJours) {
+        if (this.etat != EtatVehicule.DISPONIBLE) {
+            System.err.println("Erreur : le véhicule " + this.immat + " ne peut pas être réservé (état actuel : " + this.etat + ")");
+            return;
+        }
+        if (dureeJours <= 0) {
+            System.err.println("Erreur : la durée de réservation doit être positive");
+            return;
+        }
+        this.etat = EtatVehicule.LOUE;
+        journaliser("réservé par " + client + " pour " + dureeJours + " jour(s)");
+    }
+
+    @Override
+    public void libererReservation() {
+        if (this.etat == EtatVehicule.LOUE) {
+            this.etat = EtatVehicule.DISPONIBLE;
+            journaliser("réservation libérée");
+        }
+    }
+
     public void afficherInfos() {
         System.out.println("Immatriculation : " + this.immat);
         System.out.println("Marque : " + this.marque);
         System.out.println("Modèle : " + this.modele);
         System.out.println("Tarif Journalier : " + this.tarif);
         System.out.println("Kilométrage : " + this.kilometrage);
-        System.out.println("Disponible : " + this.disponible);
+        System.out.println("État : " + this.etat);
     }
 
     @Override
@@ -155,7 +231,7 @@ public class Vehicule {
                 ", modele='" + this.modele + '\'' +
                 ", kilometrage=" + this.kilometrage +
                 ", tarif=" + this.tarif +
-                ", disponible=" + this.disponible +
+                ", etat =" + this.etat +
                 '}';
     }
 }

@@ -77,7 +77,9 @@ public class ContratLocation {
         this.dateDebut = dateDebut;
         this.dureeJours = dureeJours;
         this.cloture = false;
-        vehicule.setDisponible(false);
+        if (vehicule != null) {
+            vehicule.reserver(client, dureeJours);
+        }
     }
 
     /**
@@ -86,8 +88,9 @@ public class ContratLocation {
      * @return le montant total en euros
      */
     public double calculerMontantTotal(){
-        double tarif = vehicule.getTarifJournalier() * dureeJours;
-        return tarif * (1 - client.calculerRemise());
+        double tarif = vehicule.calculerTarifLocation(dureeJours);
+        double remise = (client != null) ? client.calculerRemise() : 0.0;
+        return tarif * (1 - remise);
     }
 
     /**
@@ -100,7 +103,9 @@ public class ContratLocation {
             return;
         }
         cloture = true;
-        vehicule.setDisponible(true);
+        if (vehicule != null) {
+            vehicule.libererReservation();
+        }
     }
 
     /**

@@ -17,6 +17,9 @@ import java.util.Scanner;
  */
 public class MenuPrincipal {
 
+    /**
+     * Scanner partagé pour toutes les saisies clavier.
+     */
     private static final Scanner sc = new Scanner(System.in);
 
     /**
@@ -52,6 +55,9 @@ public class MenuPrincipal {
         sc.close();
     }
 
+    /**
+     * Affiche les options du menu principal.
+     */
     private static void afficherMenu() {
         System.out.println();
         System.out.println("========== AUTOLOC PRO ==========");
@@ -70,6 +76,12 @@ public class MenuPrincipal {
 
     // ---------- Saisies sécurisées ----------
 
+    /**
+     * Lit un entier au clavier en redemandant tant que la saisie est invalide.
+     *
+     * @param message message affiché à l'utilisateur
+     * @return l'entier saisi
+     */
     private static int lireEntier(String message) {
         System.out.print(message);
         while (!sc.hasNextInt()) {
@@ -82,6 +94,12 @@ public class MenuPrincipal {
         return n;
     }
 
+    /**
+     * Lit un nombre décimal au clavier en redemandant tant que la saisie est invalide.
+     *
+     * @param message message affiché à l'utilisateur
+     * @return le nombre saisi
+     */
     private static double lireDouble(String message) {
         System.out.print(message);
         while (!sc.hasNextDouble()) {
@@ -94,11 +112,23 @@ public class MenuPrincipal {
         return d;
     }
 
+    /**
+     * Lit une ligne de texte au clavier.
+     *
+     * @param message message affiché à l'utilisateur
+     * @return le texte saisi, sans espaces superflus
+     */
     private static String lireTexte(String message) {
         System.out.print(message);
         return sc.nextLine().trim();
     }
 
+    /**
+     * Pose une question fermée (o/n) jusqu'à obtenir une réponse valide.
+     *
+     * @param message question posée
+     * @return vrai si la réponse est "o"
+     */
     private static boolean lireOuiNon(String message) {
         String rep;
         do {
@@ -109,6 +139,11 @@ public class MenuPrincipal {
 
     // ---------- Options du menu ----------
 
+    /**
+     * Saisit et ajoute un véhicule (voiture, moto, utilitaire ou luxe) à l'agence.
+     *
+     * @param agence agence concernée
+     */
     private static void ajouterVehicule(AgenceLocation agence) {
         System.out.println("Type : 1. Voiture  2. Moto  3. Utilitaire  4. Véhicule de luxe");
         int type = lireEntier("Type : ");
@@ -151,6 +186,11 @@ public class MenuPrincipal {
         }
     }
 
+    /**
+     * Saisit et ajoute un client (particulier ou entreprise) à l'agence.
+     *
+     * @param agence agence concernée
+     */
     private static void ajouterClient(AgenceLocation agence) {
         System.out.println("Type : 1. Particulier  2. Entreprise");
         int type = lireEntier("Type : ");
@@ -179,6 +219,11 @@ public class MenuPrincipal {
         }
     }
 
+    /**
+     * Loue un véhicule à un client identifié par son numéro de permis.
+     *
+     * @param agence agence concernée
+     */
     private static void louerVehicule(AgenceLocation agence) {
         Client c = agence.rechercherClientParPermis(lireTexte("Numéro de permis du client : "));
         if (c == null) {
@@ -195,6 +240,11 @@ public class MenuPrincipal {
         agence.louerVehicule(c, v, debut, duree);
     }
 
+    /**
+     * Enregistre le retour d'un véhicule identifié par son immatriculation.
+     *
+     * @param agence agence concernée
+     */
     private static void retournerVehicule(AgenceLocation agence) {
         if (agence.retournerVehicule(lireTexte("Immatriculation du véhicule : "))) {
             System.out.println("Véhicule retourné.");
@@ -203,6 +253,11 @@ public class MenuPrincipal {
         }
     }
 
+    /**
+     * Effectue l'entretien d'un véhicule identifié par son immatriculation.
+     *
+     * @param agence agence concernée
+     */
     private static void effectuerEntretien(AgenceLocation agence) {
         if (agence.effectuerEntretien(lireTexte("Immatriculation du véhicule : "))) {
             System.out.println("Entretien effectué.");
@@ -213,6 +268,11 @@ public class MenuPrincipal {
 
     // ---------- Jeu de données de démonstration ----------
 
+    /**
+     * Pré-remplit l'agence avec des clients et des véhicules de démonstration.
+     *
+     * @param agence agence à remplir
+     */
     private static void remplirDonneesDemo(AgenceLocation agence) {
         agence.ajouterClient(new Particulier("Dupont", "Jean", "P123", "0600000001", 1990, true));
         agence.ajouterClient(new Entreprise("Martin", "Sophie", "P456", "0600000002", 1985,

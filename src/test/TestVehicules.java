@@ -4,6 +4,7 @@ import vehicules.Vehicule;
 import vehicules.Moto;
 import vehicules.Utilitaire;
 import vehicules.Voiture;
+import vehicules.VehiculeLuxe;
 import interfaces.Maintenable;
 
 public class TestVehicules {
@@ -13,6 +14,8 @@ public class TestVehicules {
         Vehicule v2 = new Voiture("AB-123-CD", "Peugeot", "208", 40.0, 5, "Essence", true);
         Vehicule v3 = new Moto("EF-456-GH", "Yamaha", "MT-07", 55.0, 689);
         Vehicule v4 = new Utilitaire("IJ-789-KL", "Renault", "Master", 75.0, 12.0, 1500.0);
+        Vehicule v5 = new VehiculeLuxe("MN-012-OP", "Mercedes", "Classe S", 150.0,
+                5, "Essence", true, true, 30.0);
 
         // 2. Test == vs equals() et hashCode() sur deux Voiture de même immatriculation
         System.out.println("--- Test égalité ---");
@@ -32,15 +35,16 @@ public class TestVehicules {
         System.out.println("\n--- Compteur ---");
         System.out.println("Nombre total de véhicules créés : " + Vehicule.getCompteurVehicules());
 
-        // 5. Tableau de 3 véhicules et affichage avec for-each (toString())
-        System.out.println("\n--- Flotte et tarifs sur 7 jours (for-each) ---");
-        Vehicule[] flotte = { v1, v2, v3, v4};
+        // 5. Flotte polymorphe : tableau de Vehicule parcouru avec for-each (toString())
+        System.out.println("\n--- Flotte polymorphe et tarifs sur 7 jours (for-each) ---");
+        Vehicule[] flotte = { v1, v2, v3, v4, v5 };
         for (Vehicule v : flotte) {
             System.out.println(v);
-            System.out.println(" Catégorie : " + v.getCategorie() + " | Tarif 7j : " + v.calculerTarifLocation(7) + " EUR");
+            System.out.println(" Catégorie : " + v.getCategorie()
+                    + " | Tarif 7j : " + v.calculerTarifLocation(7) + " EUR");
         }
 
-        //6 Filtrage des véhicules Maintenable nécessitant un entretien via instanceof
+        // 6. Filtrage des véhicules Maintenable nécessitant un entretien via instanceof
         v1.rouler(10500);
         v3.rouler(12000);
         v4.rouler(4000);
@@ -50,6 +54,30 @@ public class TestVehicules {
             if (v instanceof Maintenable m && m.necessiteEntretien()) {
                 System.out.println("Entretien requis pour : " + v.getImmat() + " (" + v.getCategorie() + ")");
                 m.effectuerEntretien();
+            }
+        }
+
+        // 7. instanceof + downcast : appel de méthodes propres à chaque sous-classe
+        System.out.println("\n--- instanceof et downcast : méthodes spécifiques ---");
+        for (Vehicule v : flotte) {
+            // VehiculeLuxe est aussi une Voiture : on le teste en premier
+            if (v instanceof VehiculeLuxe) {
+                VehiculeLuxe luxe = (VehiculeLuxe) v; // downcast
+                System.out.println(luxe.getImmat() + " (luxe) chauffeur inclus : " + luxe.isChauffeurInclus()
+                        + " | tarif total journalier : " + luxe.getTarifTotalJournalier() + " EUR");
+            } else if (v instanceof Voiture) {
+                Voiture voiture = (Voiture) v; // downcast
+                System.out.println(voiture.getImmat() + " (voiture) places : " + voiture.getNombrePlaces()
+                        + " | boite automatique : " + voiture.isBoiteAutomatique());
+            } else if (v instanceof Moto) {
+                Moto moto = (Moto) v; // downcast
+                System.out.println(moto.getImmat() + " (moto) permis A2/A requis : "
+                        + moto.necessitePermisA2ouA());
+            } else if (v instanceof Utilitaire) {
+                Utilitaire utilitaire = (Utilitaire) v; // downcast
+                System.out.println(utilitaire.getImmat() + " (utilitaire) peut transporter 1000 kg : "
+                        + utilitaire.peutTransporter(1000)
+                        + " | peut transporter 2000 kg : " + utilitaire.peutTransporter(2000));
             }
         }
     }
